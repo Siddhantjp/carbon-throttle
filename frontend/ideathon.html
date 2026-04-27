@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Energy Optimization System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1a1f3a 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', sans-serif;
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa 0%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .phone-frame {
+            background: #0f172a;
+            border-radius: 40px;
+            padding: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            overflow: hidden;
+            max-height: 100vh;
+            overflow-y: auto;
+        }
+
+        .status-bar {
+            background: #1e293b;
+            padding: 12px 16px;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        .screen {
+            padding: 16px;
+            background: #0f172a;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(59, 130, 246, 0.4);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.1);
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #60a5fa;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Input Panel */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .input-label {
+            flex: 1;
+            font-size: 12px;
+            color: #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        input[type="number"] {
+            width: 80px;
+            padding: 8px 12px;
+            background: #1e293b;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #60a5fa;
+            box-shadow: 0 0 12px rgba(96, 165, 250, 0.3);
+            background: #334155;
+        }
+
+        input[type="number"]::placeholder {
+            color: #64748b;
+        }
+
+        .unit {
+            font-size: 11px;
+            color: #94a3b8;
+            width: 30px;
+            text-align: right;
+        }
+
+        /* Behavior & Intent Panel */
+        .behavior-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .behavior-item {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .behavior-label {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .behavior-value {
+            font-size: 14px;
+            font-weight: 700;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .behavior-active {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+        }
+
+        .behavior-passive {
+            background: rgba(241, 146, 9, 0.2);
+            color: #fbbf24;
+        }
+
+        .behavior-wasteful {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+
+        .behavior-productive {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+        }
+
+        /* Metrics Panel */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .metric-box {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .metric-box.high-impact {
+            border-color: rgba(239, 68, 68, 0.5);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .metric-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #60a5fa;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .metric-box.high-impact .metric-value {
+            color: #f87171;
+        }
+
+        .metric-unit {
+            font-size: 10px;
+            color: #64748b;
+        }
+
+        /* Carbon Meter */
+        .carbon-meter-container {
+            margin-bottom: 4px;
+        }
+
+        .carbon-meter-label {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .carbon-meter {
+            height: 24px;
+            background: linear-gradient(90deg, #22c55e 0%, #eab308 50%, #dc2626 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+        }
+
+        .carbon-fill {
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            width: 100%;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+        }
+
+        .carbon-indicator {
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* AI Insight Panel */
+        .insight-text {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #cbd5e1;
+            padding: 12px;
+            background: rgba(15, 23, 42, 0.6);
+            border-left: 3px solid #60a5fa;
+            border-radius: 8px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+        }
+
+        .insight-text.warning {
+            border-left-color: #f87171;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .insight-text.success {
+            border-left-color: #4ade80;
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        /* Graph Panel */
+        .chart-container {
+            position: relative;
+            height: 250px;
+            margin-top: 12px;
+        }
+
+        /* Control Panel */
+        .control-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-analyze {
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            color: white;
+        }
+
+        .btn-analyze:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-analyze:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-throttle {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: white;
+        }
+
+        .btn-throttle:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn-throttle:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-scale {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .btn-scale:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-scale:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Results Panel */
+        .results-panel {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .results-panel.show {
+            display: block;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .results-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #4ade80;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .results-content {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #cbd5e1;
+        }
+
+        /* Before/After Section */
+        .comparison-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .comparison-item {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            font-size: 11px;
+        }
+
+        .comparison-label {
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .comparison-before {
+            color: #f87171;
+        }
+
+        .comparison-after {
+            color: #4ade80;
+        }
+
+        /* Responsive */
+        @media (max-height: 800px) {
+            .phone-frame {
+                max-height: 90vh;
+            }
+        }
+
+        /* Scrollbar styling */
+        .phone-frame::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .phone-frame::-webkit-scrollbar-track {
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 10px;
+        }
+
+        .phone-frame::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.3);
+            border-radius: 10px;
+        }
+
+        .phone-frame::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.5);
+        }
+
+        /* Smooth number animation */
+        .counter {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* Warning indicator */
+        .warning-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #f87171;
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .footer {
+            font-size: 10px;
+            color: #64748b;
+            text-align: center;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        /* Simulation Timer */
+        .simulation-panel {
+            background: rgba(96, 165, 250, 0.1);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .simulation-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .simulation-time {
+            font-size: 18px;
+            font-weight: 700;
+            color: #60a5fa;
+            font-family: 'Courier New', monospace;
+        }
+
+        .simulation-label {
+            font-size: 11px;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .btn-simulation {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+            color: white;
+            padding: 10px 14px;
+            font-size: 12px;
+        }
+
+        .btn-simulation:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-simulation.active {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .btn-simulation.active:hover {
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Simulation active indicator */
+        .pulse-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .pulse-dot.stop {
+            background: #f87171;
+        }
+    </style>
+</head>
+<body>
+    <h2>Simulation Dashboard</h2>
+
+<p>Load Level: <span id="load">-</span></p>
+<p>Traffic Density: <span id="traffic">-</span></p>
+<p>Resource Availability: <span id="resource">-</span></p>
+<p>Delay Risk: <span id="delay">-</span></p>
+
+<h3>Decision: <span id="decision">Waiting...</span></h3>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Energy Optimizer</h1>
+            <p>Digital Carbon Intelligence</p>
+        </div>
+
+        <div class="phone-frame">
+            <div class="status-bar">
+                <span>9:41</span>
+                <span>📡 5G</span>
+            </div>
+
+            <div class="screen">
+                <!-- INPUT PANEL -->
+                <div class="card">
+                    <div class="card-title">📊 Usage Profile</div>
+                    <div class="input-group">
+                        <div class="input-row">
+                            <div class="input-label">
+                                <span>Video Apps (min)</span>
+                                <input type="number" id="youtubeInput" placeholder="0" min="0" step="0.1" value="0">
+                            </div>
+                        </div>
+                        <div class="input-row">
+                            <div class="input-label">
+                                <span>Social Apps (min)</span>
+                                <input type="number" id="instagramInput" placeholder="0" min="0" step="0.1" value="0">
+                            </div>
+                        </div>
+                        <div class="input-row">
+                            <div class="input-label">
+                                <span>Scroll Speed (%)</span>
+                                <input type="number" id="scrollSpeedInput" placeholder="50" min="0" max="100" value="50">
+                            </div>
+                        </div>
+                        <div class="input-row">
+                            <div class="input-label">
+                                <span>Screen On Time (min)</span>
+                                <input type="number" id="sessionDurationInput" placeholder="0" min="0" step="0.1" value="0">
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn-analyze" id="analyzeBtn">
+                        <span id="analyzeBtnText">🔍 Analyze Behavior</span>
+                    </button>
+                </div>
+
+                <!-- SIMULATION PANEL -->
+                <div class="card">
+                    <div class="card-title">⏱️ Real-Time Simulation</div>
+                    <div class="simulation-panel">
+                        <div class="simulation-info">
+                            <div class="simulation-time">
+                                <span class="pulse-dot" id="simulationDot"></span><span id="elapsedTime">0:00</span>
+                            </div>
+                            <div class="simulation-label" id="simulationStatusLabel">Active Tracking</div>
+                        </div>
+                        <button class="btn-simulation" id="simulationBtn">START</button>
+                    </div>
+                </div>
+
+                <!-- BEHAVIOR & INTENT PANEL -->
+                <div class="card">
+                    <div class="card-title">🧠 Behavior Analysis</div>
+                    <div class="behavior-grid">
+                        <div class="behavior-item">
+                            <div class="behavior-label">Pattern</div>
+                            <div class="behavior-value" id="behaviorType">—</div>
+                        </div>
+                        <div class="behavior-item">
+                            <div class="behavior-label">Intent</div>
+                            <div class="behavior-value" id="intentType">—</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- METRICS PANEL -->
+                <div class="card">
+                    <div class="card-title">📈 Energy Metrics</div>
+                    <div class="metrics-grid">
+                        <div class="metric-box" id="dataMetric">
+                            <div class="metric-label">Data</div>
+                            <div class="metric-value" id="dataValue">0</div>
+                            <div class="metric-unit">MB</div>
+                        </div>
+                        <div class="metric-box" id="energyMetric">
+                            <div class="metric-label">Energy</div>
+                            <div class="metric-value" id="energyValue">0</div>
+                            <div class="metric-unit">kWh</div>
+                        </div>
+                        <div class="metric-box" id="co2Metric">
+                            <div class="metric-label">CO₂</div>
+                            <div class="metric-value" id="co2Value">0</div>
+                            <div class="metric-unit">kg</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARBON METER PANEL -->
+                <div class="card">
+                    <div class="card-title">🌍 Carbon Impact</div>
+                    <div class="carbon-meter-container">
+                        <div class="carbon-meter-label">
+                            <span>CO₂ Level</span>
+                            <span id="co2Percentage">0%</span>
+                        </div>
+                        <div class="carbon-meter">
+                            <div class="carbon-fill" id="carbonFill" style="width: 0%;">
+                                <div class="carbon-indicator"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI INSIGHT PANEL -->
+                <div class="card">
+                    <div class="card-title">💡 AI Insights</div>
+                    <div class="insight-text" id="insightText">
+                        Enter usage data and analyze behavior to receive personalized insights.
+                    </div>
+                </div>
+
+                <!-- GRAPH PANEL -->
+                <div class="card">
+                    <div class="card-title">📊 Impact Visualization</div>
+                    <div class="chart-container">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- RESULTS PANEL -->
+                <div class="results-panel" id="resultsPanel">
+                    <div class="results-title">✅ Throttle Applied</div>
+                    <div class="results-content">
+                        <div class="comparison-section">
+                            <div class="comparison-item">
+                                <div class="comparison-label">CO₂ Reduced</div>
+                                <div class="comparison-after" id="co2Reduced">0 kg</div>
+                            </div>
+                            <div class="comparison-item">
+                                <div class="comparison-label">Reduction %</div>
+                                <div class="comparison-after" id="reductionPercent">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTROL PANEL -->
+                <div class="card">
+                    <div class="card-title">⚙️ Controls</div>
+                    <div class="control-buttons">
+                        <button class="btn-throttle" id="throttleBtn">
+                            🔧 Activate Carbon Throttle
+                        </button>
+                        <button class="btn-scale" id="scaleBtn">
+                            🌐 Simulate Campus Impact (10K Users)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="footer">
+                    © 2026 Digital Energy Optimization | Simulation Mode
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== STATE MANAGEMENT ====================
+        const state = {
+            analysis: null,
+            beforeThrottle: null,
+            afterThrottle: null,
+            throttleApplied: false,
+            chart: null,
+            simulationActive: false,
+            simulationInterval: null,
+            elapsedSeconds: 0
+        };
+
+        // ==================== UI ELEMENTS ====================
+        const elements = {
+            youtube: document.getElementById('youtubeInput'),
+            instagram: document.getElementById('instagramInput'),
+            scrollSpeed: document.getElementById('scrollSpeedInput'),
+            sessionDuration: document.getElementById('sessionDurationInput'),
+            analyzeBtn: document.getElementById('analyzeBtn'),
+            throttleBtn: document.getElementById('throttleBtn'),
+            scaleBtn: document.getElementById('scaleBtn'),
+            simulationBtn: document.getElementById('simulationBtn'),
+            elapsedTime: document.getElementById('elapsedTime'),
+            simulationDot: document.getElementById('simulationDot'),
+            behaviorType: document.getElementById('behaviorType'),
+            intentType: document.getElementById('intentType'),
+            dataValue: document.getElementById('dataValue'),
+            energyValue: document.getElementById('energyValue'),
+            co2Value: document.getElementById('co2Value'),
+            carbonFill: document.getElementById('carbonFill'),
+            co2Percentage: document.getElementById('co2Percentage'),
+            insightText: document.getElementById('insightText'),
+            dataMetric: document.getElementById('dataMetric'),
+            energyMetric: document.getElementById('energyMetric'),
+            co2Metric: document.getElementById('co2Metric'),
+            resultsPanel: document.getElementById('resultsPanel'),
+            co2Reduced: document.getElementById('co2Reduced'),
+            reductionPercent: document.getElementById('reductionPercent'),
+            chartCanvas: document.getElementById('comparisonChart')
+        };
+
+        // ==================== MAIN CALCULATION FUNCTIONS ====================
+
+        /**
+         * Calculate data usage based on YouTube and Instagram minutes
+         * Formula: Data (MB) = (YouTube * 8) + (Instagram * 3)
+         */
+        function calculateData(youtubeMinutes, instagramMinutes) {
+            return (youtubeMinutes * 8) + (instagramMinutes * 3);
+        }
+
+        /**
+         * Calculate energy consumption based on data usage
+         * Formula: Energy (kWh) = Data / 1000 * 5
+         */
+        function calculateEnergy(dataMB) {
+            return (dataMB / 1000) * 5;
+        }
+
+        /**
+         * Calculate CO2 emissions based on energy consumption
+         * Formula: CO₂ (kg) = Energy * 0.8
+         */
+        function calculateCO2(energyKWh) {
+            return energyKWh * 0.8;
+        }
+
+        /**
+         * Detect behavior pattern:
+         * Passive if Session Duration > 20 min AND Scroll Speed > 65%
+         * Otherwise Active
+         */
+        function detectBehavior(sessionDuration, scrollSpeed) {
+            const isPassive = sessionDuration > 20 && scrollSpeed > 65;
+            return isPassive ? 'Passive' : 'Active';
+        }
+
+        /**
+         * Classify intent based on behavior
+         * Passive → Wasteful
+         * Active → Productive
+         */
+        function classifyIntent(behavior) {
+            return behavior === 'Passive' ? 'Wasteful' : 'Productive';
+        }
+
+        /**
+         * Generate AI insights based on intent classification
+         */
+        function generateAIInsights(analysis) {
+            const scroll = Math.round(analysis.scrollSpeed);
+            const duration = Math.round(analysis.sessionDuration);
+
+            if (analysis.intent === 'Wasteful') {
+                return {
+                    text: `⚠️ High continuous scroll speed (${scroll}%) detected for a long session (${duration} mins). This rapid "doomscrolling" consumes excess background data and battery energy.`,
+                    className: 'warning',
+                    icon: '⚠️'
+                };
+            } else {
+                if (duration > 20) {
+                     return {
+                        text: `✨ Active engagement. Although your session is ${duration} mins long, your steady scroll speed (${scroll}%) suggests intentional, productive focus.`,
+                        className: 'success',
+                        icon: '✨'
+                    };
+                }
+                return {
+                    text: `✨ Efficient usage pattern. Your scrolling rate (${scroll}%) and short session time demonstrate well-balanced, intentional tech usage!`,
+                    className: 'success',
+                    icon: '✨'
+                };
+            }
+        }
+
+        /**
+         * Apply carbon throttle reduction
+         * Wasteful: 40-50% reduction
+         * Productive: 10-15% reduction
+         */
+        function applyThrottle(analysis) {
+            let reductionFactor;
+            if (analysis.intent === 'Wasteful') {
+                reductionFactor = 0.40 + (Math.random() * 0.10); // 40-50%
+            } else {
+                reductionFactor = 0.10 + (Math.random() * 0.05); // 10-15%
+            }
+
+            return {
+                data: analysis.data * (1 - reductionFactor),
+                energy: analysis.energy * (1 - reductionFactor),
+                co2: analysis.co2 * (1 - reductionFactor),
+                reductionFactor: reductionFactor
+            };
+        }
+
+        /**
+         * Calculate campus-wide impact for 10,000 users
+         */
+        function calculateScaleImpact(before, after) {
+            const userCount = 10000;
+            const totalCO2Before = before.co2 * userCount;
+            const totalCO2After = after.co2 * userCount;
+            const totalCO2Saved = totalCO2Before - totalCO2After;
+
+            return {
+                totalCO2Before: totalCO2Before,
+                totalCO2After: totalCO2After,
+                totalCO2Saved: totalCO2Saved,
+                equivalentTrees: Math.round(totalCO2Saved / 0.02), // 1 tree absorbs ~0.02 kg CO2/year
+                equivalentMiles: Math.round(totalCO2Saved / 0.41) // 1 mile driving = ~0.41 kg CO2
+            };
+        }
+
+        /**
+         * Format elapsed time as MM:SS
+         */
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        /**
+         * Start real-time simulation - auto-tracks usage
+         *
+         * The simulation models a realistic phone session:
+         *   1. User opens phone, starts focused (low scroll speed ~25-40%)
+         *   2. Over time, attention drifts — scroll speed gradually creeps up
+         *   3. Once scroll speed crosses ~65% AND session > 20 min, system detects "Passive / Wasteful"
+         *   4. After a long wasteful period, user self-corrects (puts phone down, opens a focused app)
+         *   5. Cycle repeats naturally
+         *
+         * There is NO forced boolean flip — behavior emerges from the drifting parameters.
+         */
+        function startSimulation() {
+            if (state.simulationActive) {
+                stopSimulation();
+                return;
+            }
+
+            state.simulationActive = true;
+            state.elapsedSeconds = 0;
+
+            // Update button state
+            elements.simulationBtn.textContent = '⏹️ STOP';
+            elements.simulationBtn.classList.add('active');
+            elements.simulationDot.classList.remove('stop');
+
+            // Speed: 1 real second ≈ 10 simulated seconds (tick every 500ms adds 5s)
+            const simulationSpeedMultiplier = 5;
+            const intervalMs = 500;
+            const incrementPerTick = simulationSpeedMultiplier / 60; // app-usage minutes per tick
+
+            // --- Organic scroll-speed wander state ---
+            let scrollTarget = 30;            // Start focused
+            let scrollActual = 30;
+            let activeApp = 'video';          // Which app is foregrounded
+            let lastDetectedIntent = '';      // Track for status-label change detection
+
+            // Schedule for the *wandering target* — it changes slowly
+            // wanderTimer counts sim-seconds until next target adjustment
+            let wanderTimer = 0;
+            const wanderInterval = 60;        // Re-evaluate target every ~60 sim-seconds (≈6s real)
+
+            // Track how long user has been in current "mood" for realistic dwell
+            let moodAge = 0;                  // sim-seconds in current mood
+            let currentMood = 'focused';      // 'focused' | 'drifting' | 'doomscrolling' | 'recovering'
+
+            const statusLabel = document.getElementById('simulationStatusLabel');
+
+            state.simulationInterval = setInterval(() => {
+                state.elapsedSeconds += simulationSpeedMultiplier;
+                wanderTimer += simulationSpeedMultiplier;
+                moodAge += simulationSpeedMultiplier;
+
+                // ---- 1. Evolve the scroll-speed target organically ----
+                if (wanderTimer >= wanderInterval) {
+                    wanderTimer = 0;
+
+                    switch (currentMood) {
+                        case 'focused':
+                            // Slowly lose focus — target drifts up by 5-12% each cycle
+                            scrollTarget = Math.min(scrollTarget + 5 + Math.random() * 7, 95);
+                            // After ~2-3 min sim-time of focus, start drifting
+                            if (moodAge > 120 + Math.random() * 60) {
+                                currentMood = 'drifting';
+                                moodAge = 0;
+                                if (statusLabel) {
+                                    statusLabel.innerHTML = '📱 Casual browsing…';
+                                    statusLabel.style.color = '#fbbf24';
+                                }
+                            }
+                            break;
+
+                        case 'drifting':
+                            // Scroll target creeps higher, user getting bored
+                            scrollTarget = Math.min(scrollTarget + 8 + Math.random() * 10, 95);
+                            // After a while of drifting, enter doomscrolling
+                            if (scrollTarget > 70 && moodAge > 90 + Math.random() * 60) {
+                                currentMood = 'doomscrolling';
+                                moodAge = 0;
+                                // Switch to social app — classic doomscroll context
+                                activeApp = 'social';
+                                if (statusLabel) {
+                                    statusLabel.innerHTML = '⚠️ Rapid scrolling detected';
+                                    statusLabel.style.color = '#f87171';
+                                }
+                            }
+                            break;
+
+                        case 'doomscrolling':
+                            // Keep target high with small jitter
+                            scrollTarget = 78 + Math.random() * 17; // 78-95
+                            // After a sustained wasteful period (~3-5 min sim), user self-corrects
+                            if (moodAge > 180 + Math.random() * 120) {
+                                currentMood = 'recovering';
+                                moodAge = 0;
+                                scrollTarget = 50; // Start pulling back
+                                activeApp = 'video'; // Switch to intentional app
+                                if (statusLabel) {
+                                    statusLabel.innerHTML = '🔄 User refocusing…';
+                                    statusLabel.style.color = '#60a5fa';
+                                }
+                            }
+                            break;
+
+                        case 'recovering':
+                            // Scroll target drops back down
+                            scrollTarget = Math.max(scrollTarget - 8 - Math.random() * 10, 20);
+                            // Once settled back, return to focused
+                            if (scrollTarget < 40 && moodAge > 60 + Math.random() * 60) {
+                                currentMood = 'focused';
+                                moodAge = 0;
+                                scrollTarget = 25 + Math.random() * 10;
+                                if (statusLabel) {
+                                    statusLabel.innerHTML = '✨ Intentional usage';
+                                    statusLabel.style.color = '#4ade80';
+                                }
+                            }
+                            break;
+                    }
+                }
+
+                // ---- 2. Smooth scroll-speed towards target (ease, not snap) ----
+                scrollActual += (scrollTarget - scrollActual) * 0.06; // very gentle easing
+                // Add tiny jitter so it doesn't look robotic
+                const jitter = (Math.random() - 0.5) * 2;
+                const displayScroll = Math.max(5, Math.min(99, Math.round(scrollActual + jitter)));
+                elements.scrollSpeed.value = displayScroll;
+
+                // ---- 3. Increment only the active app ----
+                const currentYouTube = parseFloat(elements.youtube.value) || 0;
+                const currentInstagram = parseFloat(elements.instagram.value) || 0;
+
+                if (activeApp === 'video') {
+                    elements.youtube.value = (currentYouTube + incrementPerTick).toFixed(2);
+                } else {
+                    elements.instagram.value = (currentInstagram + incrementPerTick).toFixed(2);
+                }
+
+                // ---- 4. Screen-on time always accumulates ----
+                elements.sessionDuration.value = (state.elapsedSeconds / 60).toFixed(1);
+
+                // ---- 5. Update timer display ----
+                elements.elapsedTime.textContent = formatTime(state.elapsedSeconds);
+
+                // ---- 6. Run analysis so all panels react to new values ----
+                analyzeRealTime();
+
+            }, intervalMs);
+
+            // Set initial status
+            if (statusLabel) {
+                statusLabel.innerHTML = '✨ Intentional usage';
+                statusLabel.style.color = '#4ade80';
+            }
+            console.log('🚀 Simulation started - organic behavior tracking');
+        }
+
+        /**
+         * Stop simulation
+         */
+        function stopSimulation() {
+            state.simulationActive = false;
+            clearInterval(state.simulationInterval);
+
+            // Update button state
+            elements.simulationBtn.textContent = '▶️ START';
+            elements.simulationBtn.classList.remove('active');
+            elements.simulationDot.classList.add('stop');
+            
+            const statusLabel = document.getElementById('simulationStatusLabel');
+            if (statusLabel) {
+                 statusLabel.innerHTML = 'Tracking Paused';
+                 statusLabel.style.color = '#94a3b8';
+            }
+
+            console.log('⏹️ Simulation stopped');
+        }
+
+        /**
+         * Real-time analysis (without delay)
+         */
+        function analyzeRealTime() {
+            const youtubeMinutes = parseFloat(elements.youtube.value) || 0;
+            const instagramMinutes = parseFloat(elements.instagram.value) || 0;
+            const scrollSpeed = parseFloat(elements.scrollSpeed.value) || 50;
+            const sessionDuration = parseFloat(elements.sessionDuration.value) || 0;
+
+            // Calculate metrics
+            const data = calculateData(youtubeMinutes, instagramMinutes);
+            const energy = calculateEnergy(data);
+            const co2 = calculateCO2(energy);
+
+            // Detect behavior and intent
+            const behavior = detectBehavior(sessionDuration, scrollSpeed);
+            const intent = classifyIntent(behavior);
+
+            // Store analysis
+            state.analysis = {
+                data: data,
+                energy: energy,
+                co2: co2,
+                behavior: behavior,
+                intent: intent,
+                sessionDuration: sessionDuration,
+                scrollSpeed: scrollSpeed
+            };
+
+            state.beforeThrottle = { ...state.analysis };
+            state.throttleApplied = false;
+
+            // Update UI (without loading animation)
+            updateUI(state.analysis);
+
+            // Hide results panel
+            elements.resultsPanel.classList.remove('show');
+        }
+
+        // ==================== UI UPDATE FUNCTIONS ====================
+
+        /**
+         * Animate counter from current to target value
+         */
+        function animateCounter(element, targetValue, precision = 2) {
+            const startValue = parseFloat(element.textContent) || 0;
+            const duration = 800;
+            const startTime = Date.now();
+
+            function update() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const currentValue = startValue + (targetValue - startValue) * progress;
+                
+                element.textContent = currentValue.toFixed(precision);
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+
+            update();
+        }
+
+        /**
+         * Update metrics display with animation
+         */
+        function updateMetrics(analysis) {
+            animateCounter(elements.dataValue, analysis.data, 1);
+            animateCounter(elements.energyValue, analysis.energy, 3);
+            animateCounter(elements.co2Value, analysis.co2, 2);
+            
+            // Update carbon meter
+            const maxCO2 = 5; // Reference maximum for meter
+            const percentage = Math.min((analysis.co2 / maxCO2) * 100, 100);
+            elements.co2Percentage.textContent = percentage.toFixed(0) + '%';
+            
+            animateCarbonMeter(percentage);
+            
+            // Update metric boxes highlighting
+            if (analysis.co2 > 2) {
+                elements.co2Metric.classList.add('high-impact');
+                elements.energyMetric.classList.add('high-impact');
+            } else {
+                elements.co2Metric.classList.remove('high-impact');
+                elements.energyMetric.classList.remove('high-impact');
+            }
+        }
+
+        /**
+         * Animate carbon meter fill
+         */
+        function animateCarbonMeter(percentage) {
+            elements.carbonFill.style.width = percentage + '%';
+        }
+
+        /**
+         * Update behavior and intent display
+         */
+        function updateBehaviorDisplay(analysis) {
+            const behaviorElement = elements.behaviorType;
+            const intentElement = elements.intentType;
+
+            // Update behavior
+            behaviorElement.textContent = analysis.behavior;
+            behaviorElement.className = 'behavior-value behavior-' + analysis.behavior.toLowerCase();
+
+            // Update intent
+            intentElement.textContent = analysis.intent;
+            intentElement.className = 'behavior-value behavior-' + analysis.intent.toLowerCase();
+        }
+
+        /**
+         * Update AI insights display
+         */
+        function updateInsights(analysis) {
+            const insights = generateAIInsights(analysis);
+            elements.insightText.textContent = insights.text;
+            elements.insightText.className = 'insight-text ' + insights.className;
+        }
+
+        /**
+         * Initialize or update the comparison chart
+         */
+        function updateChart(beforeData, afterData) {
+            if (state.chart) {
+                // Determine if throttle was actually applied or if this is just baseline visualization
+                const isThrottled = state.throttleApplied;
+                
+                // Update datasets dynamically without re-creating chart
+                state.chart.data.datasets[0].data = [beforeData.data, beforeData.energy * 100, beforeData.co2 * 100];
+                
+                if (isThrottled) {
+                    state.chart.data.datasets[1].data = [afterData.data, afterData.energy * 100, afterData.co2 * 100];
+                    state.chart.data.datasets[1].hidden = false;
+                } else {
+                    // If no throttle, second dataset is hidden or same
+                    state.chart.data.datasets[1].data = [beforeData.data, beforeData.energy * 100, beforeData.co2 * 100];
+                }
+                
+                state.chart.update('none'); // Update smoothly without full animation restart
+                return;
+            }
+
+            const ctx = elements.chartCanvas.getContext('2d');
+
+            state.chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Data (MB)', 'Energy (kWh*100)', 'CO₂ (kg*100)'],
+                    datasets: [
+                        {
+                            label: 'Before Throttle',
+                            data: [beforeData.data, beforeData.energy * 100, beforeData.co2 * 100],
+                            backgroundColor: 'rgba(239, 68, 68, 0.6)',
+                            borderColor: 'rgba(239, 68, 68, 1)',
+                            borderWidth: 2,
+                            borderRadius: 8,
+                            borderSkipped: false
+                        },
+                        {
+                            label: 'After Throttle',
+                            data: [afterData.data, afterData.energy * 100, afterData.co2 * 100],
+                            backgroundColor: 'rgba(34, 197, 94, 0.6)',
+                            borderColor: 'rgba(34, 197, 94, 1)',
+                            borderWidth: 2,
+                            borderRadius: 8,
+                            borderSkipped: false
+                        }
+                    ]
+                },
+                options: {
+                    animation: {
+                        duration: 400
+                    },
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#cbd5e1',
+                                font: {
+                                    size: 12,
+                                    weight: '600'
+                                },
+                                padding: 16,
+                                usePointStyle: true
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: '#94a3b8',
+                                font: {
+                                    size: 11
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(59, 130, 246, 0.1)',
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#94a3b8',
+                                font: {
+                                    size: 11
+                                }
+                            },
+                            grid: {
+                                display: false,
+                                drawBorder: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        /**
+         * Complete UI update after analysis
+         */
+        function updateUI(analysis) {
+            updateBehaviorDisplay(analysis);
+            updateMetrics(analysis);
+            updateInsights(analysis);
+            
+            // Only update chart if we have a baseline
+            if (state.beforeThrottle) {
+                updateChart(state.beforeThrottle, state.afterThrottle || state.beforeThrottle);
+            } else {
+                updateChart(analysis, analysis);
+            }
+        }
+
+        // ==================== MAIN ANALYSIS FUNCTION ====================
+
+        /**
+         * Main analyze behavior function - orchestrates all calculations
+         */
+        function analyzeBehavior() {
+            const youtubeMinutes = parseFloat(elements.youtube.value) || 0;
+            const instagramMinutes = parseFloat(elements.instagram.value) || 0;
+            const scrollSpeed = parseFloat(elements.scrollSpeed.value) || 50;
+            const sessionDuration = parseFloat(elements.sessionDuration.value) || 30;
+
+            // Show loading state
+            elements.analyzeBtn.disabled = true;
+            elements.analyzeBtnText.innerHTML = '<span class="loading">⏳</span> Analyzing...';
+
+            // Simulate analysis delay
+            setTimeout(() => {
+                // Calculate metrics
+                const data = calculateData(youtubeMinutes, instagramMinutes);
+                const energy = calculateEnergy(data);
+                const co2 = calculateCO2(energy);
+
+                // Detect behavior and intent
+                const behavior = detectBehavior(sessionDuration, scrollSpeed);
+                const intent = classifyIntent(behavior);
+
+                // Store analysis
+                state.analysis = {
+                    data: data,
+                    energy: energy,
+                    co2: co2,
+                    behavior: behavior,
+                    intent: intent,
+                    sessionDuration: sessionDuration,
+                    scrollSpeed: scrollSpeed
+                };
+
+                state.beforeThrottle = { ...state.analysis };
+                state.throttleApplied = false;
+
+                // Update UI
+                updateUI(state.analysis);
+
+                // Hide results panel
+                elements.resultsPanel.classList.remove('show');
+
+                // Reset button
+                elements.analyzeBtn.disabled = false;
+                elements.analyzeBtnText.textContent = '🔍 Analyze Behavior';
+            }, 1200);
+        }
+
+        /**
+         * Apply throttle and show before/after comparison
+         */
+        function applyThrottleEffect() {
+            if (!state.analysis) {
+                alert('⚠️ Please analyze behavior first!');
+                return;
+            }
+
+            if (state.throttleApplied) {
+                alert('ℹ️ Throttle already applied. Analyze new data to reset.');
+                return;
+            }
+
+            // Apply throttle
+            const afterThrottle = applyThrottle(state.analysis);
+            state.afterThrottle = afterThrottle;
+            state.throttleApplied = true;
+
+            // Calculate reduction
+            const co2Reduction = state.analysis.co2 - afterThrottle.co2;
+            const reductionPercent = (co2Reduction / state.analysis.co2) * 100;
+
+            // Update metrics display
+            animateCounter(elements.dataValue, afterThrottle.data, 1);
+            animateCounter(elements.energyValue, afterThrottle.energy, 3);
+            animateCounter(elements.co2Value, afterThrottle.co2, 2);
+
+            // Update carbon meter
+            const maxCO2 = 5;
+            const percentage = Math.min((afterThrottle.co2 / maxCO2) * 100, 100);
+            elements.co2Percentage.textContent = percentage.toFixed(0) + '%';
+            animateCarbonMeter(percentage);
+
+            // Update chart with before/after
+            updateChart(state.beforeThrottle, afterThrottle);
+
+            // Show results
+            elements.co2Reduced.textContent = co2Reduction.toFixed(2) + ' kg';
+            elements.reductionPercent.textContent = reductionPercent.toFixed(1) + '%';
+            elements.resultsPanel.classList.add('show');
+
+            // Provide feedback
+            console.log('✅ Throttle applied!', {
+                before: state.beforeThrottle,
+                after: afterThrottle,
+                reduction: co2Reduction,
+                reductionPercent: reductionPercent
+            });
+        }
+
+        /**
+         * Simulate campus-wide impact
+         */
+        function simulateScaleImpact() {
+            if (!state.beforeThrottle) {
+                alert('⚠️ Please analyze behavior first!');
+                return;
+            }
+
+            const before = state.beforeThrottle;
+            const after = state.afterThrottle || state.beforeThrottle;
+
+            const impact = calculateScaleImpact(before, after);
+
+            const message = `
+🌍 CAMPUS IMPACT SIMULATION (10,000 Users)
+
+📊 CO₂ Emissions:
+   Before: ${impact.totalCO2Before.toFixed(0)} kg
+   After: ${impact.totalCO2After.toFixed(0)} kg
+   Saved: ${impact.totalCO2Saved.toFixed(0)} kg ✨
+
+🌳 Equivalent to planting ${impact.equivalentTrees.toLocaleString()} trees!
+
+🚗 Or removing ${impact.equivalentMiles.toLocaleString()} miles of driving!
+            `.trim();
+
+            alert(message);
+
+            console.log('📈 Scale Impact:', impact);
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        // Analyze button
+        if (elements.analyzeBtn) {
+            elements.analyzeBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                analyzeBehavior();
+            });
+        }
+
+        // Throttle button
+        if (elements.throttleBtn) {
+            elements.throttleBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                applyThrottleEffect();
+            });
+        }
+
+        // Scale button
+        if (elements.scaleBtn) {
+            elements.scaleBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                simulateScaleImpact();
+            });
+        }
+
+        // Simulation button
+        if (elements.simulationBtn) {
+            elements.simulationBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                startSimulation();
+            });
+        }
+
+        // Allow Enter key to analyze (only if simulation not active)
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !state.simulationActive) {
+                analyzeBehavior();
+            }
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (state.simulationActive) {
+                stopSimulation();
+            }
+        });
+
+        // ==================== INITIALIZATION ====================
+        console.log('🚀 Digital Energy Optimization System initialized');
+        console.log('💡 Click START to begin real-time simulation');
+    </script>
+</body>
+</html>
